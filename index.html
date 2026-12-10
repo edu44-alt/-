@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로젝트 할 일 관리</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div><p class="eyebrow"><span class="brand-heart">♥</span> MY WORKSPACE</p><h1>프로젝트와 할 일</h1><p class="subtitle">프로젝트별 진행 상황을 한 곳에서 관리하세요.</p><span class="cute-note">오늘도 차근차근 해내는 중 <span>♡</span></span></div><img class="header-mascot" src="assets/hello-kitty.png" alt="귀여운 캐릭터">
+      <button id="new-project-button" class="button primary">+ 프로젝트 등록</button>
+    </header>
+
+    <section class="layout">
+      <aside class="panel project-panel">
+        <div class="panel-heading"><h2>프로젝트</h2><span id="project-count" class="count">0</span></div>
+        <div id="project-list" class="project-list"></div>
+        <p id="empty-projects" class="empty">등록한 프로젝트가 없습니다.</p>
+      </aside>
+
+      <section class="panel detail-panel">
+        <div id="project-empty-state" class="empty-state"><div class="empty-icon">♡</div><h2>프로젝트를 선택해 주세요</h2><p>왼쪽 목록에서 프로젝트를 선택하거나 새 프로젝트를 등록하세요.</p></div>
+        <div id="project-detail" hidden>
+          <div class="detail-header"><div><p class="eyebrow">PROJECT</p><h2 id="detail-name"></h2><p id="detail-description" class="detail-description"></p></div><div class="actions"><button id="edit-project-button" class="button ghost">수정</button><button id="delete-project-button" class="button danger-ghost">삭제</button></div></div>
+          <div class="task-heading"><div><h3>할 일</h3><p>프로젝트에 필요한 작업을 등록하세요.</p></div><button id="new-task-button" class="button primary">+ 할 일 추가</button></div>
+          <section class="calendar-section"><div class="calendar-header"><div><h3>마감일 달력</h3><p>날짜를 누르면 해당 날짜의 할 일을 확인할 수 있습니다.</p></div><div class="calendar-controls"><button id="previous-month" class="icon-button" type="button" aria-label="이전 달">‹</button><strong id="calendar-month"></strong><button id="next-month" class="icon-button" type="button" aria-label="다음 달">›</button></div></div><div id="calendar" class="calendar"></div><div id="selected-date-tasks" class="selected-date-tasks"></div></section><div id="task-board" class="task-board"></div><p id="empty-tasks" class="empty">등록한 할 일이 없습니다.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="project-dialog"><form id="project-form" method="dialog"><div class="dialog-header"><h2 id="project-dialog-title">프로젝트 등록</h2><button type="button" class="icon-button" data-close="project-dialog">×</button></div><label>프로젝트 이름<input id="project-name" required maxlength="80" placeholder="예: 홈페이지 리뉴얼"></label><label>설명<textarea id="project-description" maxlength="300" placeholder="프로젝트 설명을 입력하세요."></textarea></label><p id="project-error" class="form-error"></p><div class="dialog-actions"><button type="button" class="button ghost" data-close="project-dialog">취소</button><button class="button primary">저장</button></div></form></dialog>
+  <dialog id="task-dialog"><form id="task-form" method="dialog"><div class="dialog-header"><h2 id="task-dialog-title">할 일 추가</h2><button type="button" class="icon-button" data-close="task-dialog">×</button></div><label>할 일 이름<input id="task-name" required maxlength="120" placeholder="예: 메인 화면 디자인"></label><div class="form-grid"><label>담당자<input id="task-assignee" maxlength="40" placeholder="이름"></label><label>마감일<input id="task-due-date" type="date"></label></div><label>진행 상태<select id="task-status"><option>할 일</option><option>진행 중</option><option>완료</option></select></label><p id="task-error" class="form-error"></p><div class="dialog-actions"><button type="button" class="button ghost" data-close="task-dialog">취소</button><button class="button primary">저장</button></div></form></dialog>
+  <script src="supabase-config.js"></script><script src="app.js"></script><script src="ui.js"></script>
+</body>
+</html>

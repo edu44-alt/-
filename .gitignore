@@ -1,0 +1,18 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# local secrets and environment files
+.env
+.env.*
+!.env.example
+supabase-config.js
+
+# editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# local server logs
+*.log
