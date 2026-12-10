@@ -1,10 +1,16 @@
-const store = new SupabaseProjectStore();
+const auth = new AuthStore();
+const store = new SupabaseProjectStore(auth);
 let selectedProjectId = null;
 let editingProjectId = null;
 let editingTaskId = null;
 let calendarDate = new Date();
 let selectedDate = '';
 const $ = (selector) => document.querySelector(selector);
+
+function showAuthView() { $('#auth-view').hidden = false; $('#app-shell').hidden = true; }
+function showAppView() { $('#auth-view').hidden = true; $('#app-shell').hidden = false; $('#account-email').textContent = auth.getUser()?.email || ''; }
+function showAuthError(error) { $('#auth-error').textContent = error.message || '로그인할 수 없습니다.'; }
+function authCredentials() { return { email: $('#auth-email').value.trim(), password: $('#auth-password').value }; }
 
 function escapeHtml(value) { return String(value || '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char])); }
 function openDialog(id) { $(id).showModal(); }
@@ -48,4 +54,31 @@ $('#task-board').addEventListener('drop', async (event) => { const column = even
 $('#task-form').onsubmit = async (event) => { event.preventDefault(); try { const data = { name: $('#task-name').value, assignee: $('#task-assignee').value, dueDate: $('#task-due-date').value, status: $('#task-status').value }; if (editingTaskId) await store.updateTask(selectedProjectId, editingTaskId, data); else await store.addTask(selectedProjectId, data); closeDialog('task-dialog'); render(); } catch (error) { $('#task-error').textContent = error.message; } };
 $('#previous-month').onclick = () => { calendarDate.setMonth(calendarDate.getMonth() - 1); render(); }; $('#next-month').onclick = () => { calendarDate.setMonth(calendarDate.getMonth() + 1); render(); }; $('#calendar').onclick = (event) => { const day = event.target.closest('[data-calendar-date]'); if (day) { selectedDate = day.dataset.calendarDate; render(); } };
 document.querySelectorAll('[data-close]').forEach((button) => { button.onclick = () => closeDialog(button.dataset.close); });
-refresh();
+
+$('#auth-form').onsubmit = async (event) => {
+  event.preventDefault();
+  $('#auth-error').textContent = '';
+  try { const { email, password } = authCredentials(); const result = await auth.signIn(email, password); showAppView(); $('#auth-hint').textContent = ''; await refresh(); return result; }
+  catch (error) { showAuthError(error); }
+};
+
+$('#signup-button').onclick = async () => {
+  $('#auth-error').textContent = '';
+  try {
+    const { email, password } = authCredentials();
+    const result = await auth.signUp(email, password);
+    if (auth.isAuthenticated()) { showAppView(); await refresh(); }
+    else $('#auth-hint').textContent = result.user ? '가입 완료! 이메일을 확인한 뒤 로그인해 주세요.' : '가입 안내를 확인해 주세요.';
+  } catch (error) { showAuthError(error); }
+};
+
+$('#logout-button').onclick = () => { auth.signOut(); selectedProjectId = null; $('#auth-form').reset(); $('#auth-hint').textContent = '처음이면 회원가입을 눌러 주세요.'; showAuthView(); };
+
+async function initialize() {
+  auth.restore();
+  if (!auth.isAuthenticated()) { showAuthView(); return; }
+  showAppView();
+  await refresh();
+}
+
+initialize();

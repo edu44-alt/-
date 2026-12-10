@@ -20,6 +20,17 @@
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }.calendar-weekday { padding: 7px 0; color: #b27a98; text-align: center; font-size: 11px; font-weight: 700; }.calendar-day { min-height: 50px; padding: 8px; border: 1px solid #f4e4eb; border-radius: 9px; background: #fff; color: #654054; text-align: left; }.calendar-day:not(.blank):hover, .calendar-day.selected { border-color: #e879a8; background: #fff0f6; }.calendar-day span { display: block; font-size: 13px; }.calendar-day b { display: inline-block; margin-top: 7px; padding: 2px 6px; border-radius: 9px; background: #e879a8; color: #fff; font-size: 10px; }.calendar-day.blank { background: transparent; border-color: transparent; }.selected-date-tasks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; color: #8d506c; font-size: 12px; }.selected-date-tasks strong { width: 100%; color: #6a4054; }.calendar-task { padding: 7px 10px; border-radius: 8px; background: #fff0f6; }.calendar-task small { color: #b27a98; }.calendar-hint, .calendar-no-task { color: #b08b9d; }
 @media (max-width: 600px) { .calendar-section { padding: 14px; }.calendar-day { min-height: 42px; padding: 6px; }.calendar-header { align-items: flex-start; flex-direction: column; } }
 
+.auth-view { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(145deg, #fff7fb, #fff 55%, #fff0f6); }
+.auth-card { width: min(440px, 100%); padding: 32px; }
+.auth-card h1 { margin: 0; color: #3a2b36; font-size: 26px; }
+.auth-card .subtitle { line-height: 1.6; margin-bottom: 28px; }
+.auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-hint { min-height: 20px; margin: 18px 0 0; color: #897582; font-size: 13px; text-align: center; }
+.header-actions { display: grid; gap: 10px; justify-items: end; }
+.account-controls { display: flex; align-items: center; gap: 10px; color: #76596a; font-size: 12px; }
+.account-controls .button { min-height: 38px; padding: 8px 12px; font-size: 12px; }
+@media (max-width: 760px) { .header-actions { width: 100%; justify-items: stretch; }.account-controls { justify-content: space-between; }.header-actions > .button { width: 100%; }.auth-card { padding: 24px; } }
+
 /* 업무용 가독성 개선 + 하트 포인트 */
 :root {
   --primary: #d85b91;

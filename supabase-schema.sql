@@ -3,6 +3,7 @@
 
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade,
   name text not null check (char_length(trim(name)) > 0),
   description text not null default '',
   created_at timestamptz not null default now(),
@@ -22,6 +23,12 @@ create table if not exists public.tasks (
 
 create index if not exists tasks_project_id_idx on public.tasks(project_id);
 create index if not exists tasks_due_date_idx on public.tasks(due_date);
+
+-- 기존 projects 표에도 소유자 열을 추가합니다. 기존에 로그인 없이 만든 행은
+-- 보안을 위해 로그인 후 자동으로 보이지 않으므로 필요한 경우 소유자를 지정해 주세요.
+alter table public.projects add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.projects alter column user_id set default auth.uid();
+create index if not exists projects_user_id_idx on public.projects(user_id);
 
 -- updated_at을 자동으로 갱신하는 함수와 트리거
 create or replace function public.set_updated_at()
@@ -44,19 +51,22 @@ create trigger tasks_set_updated_at
 before update on public.tasks
 for each row execute function public.set_updated_at();
 
--- 로그인 기능을 아직 사용하지 않는 현재 앱용 CRUD 권한
--- 나중에 로그인 기능을 추가하면 user_id와 사용자별 RLS 정책으로 교체하세요.
-grant select, insert, update, delete on public.projects, public.tasks to anon, authenticated;
+revoke all on public.projects, public.tasks from anon;
+grant select, insert, update, delete on public.projects, public.tasks to authenticated;
 
 alter table public.projects enable row level security;
 alter table public.tasks enable row level security;
 
 drop policy if exists projects_public_crud on public.projects;
-create policy projects_public_crud on public.projects
-for all to anon, authenticated
-using (true) with check (true);
+drop policy if exists projects_owner_crud on public.projects;
+create policy projects_owner_crud on public.projects
+for all to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
 
 drop policy if exists tasks_public_crud on public.tasks;
-create policy tasks_public_crud on public.tasks
-for all to anon, authenticated
-using (true) with check (true);
+drop policy if exists tasks_owner_crud on public.tasks;
+create policy tasks_owner_crud on public.tasks
+for all to authenticated
+using (exists (select 1 from public.projects where projects.id = tasks.project_id and projects.user_id = auth.uid()))
+with check (exists (select 1 from public.projects where projects.id = tasks.project_id and projects.user_id = auth.uid()));

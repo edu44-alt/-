@@ -1,6 +1,21 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ProjectStore, groupTasksByStatus, getTasksByDate, toSupabaseTask } = require('./app.js');
+const { ProjectStore, AuthStore, groupTasksByStatus, getTasksByDate, toSupabaseProject, toSupabaseTask } = require('./app.js');
+
+test('로그인 세션에서 현재 사용자와 인증 상태를 확인한다', () => {
+  const auth = new AuthStore({ url: 'https://example.supabase.co', key: 'publishable-key' });
+  auth.setSession({ access_token: 'access-token', user: { id: 'user-1', email: 'hello@example.com' } });
+
+  assert.equal(auth.isAuthenticated(), true);
+  assert.equal(auth.getUser().id, 'user-1');
+  assert.equal(auth.getAccessToken(), 'access-token');
+});
+
+test('프로젝트 저장 데이터에 로그인한 사용자 ID를 포함한다', () => {
+  assert.deepEqual(toSupabaseProject('user-1', { name: '웹앱', description: '설명' }), {
+    user_id: 'user-1', name: '웹앱', description: '설명'
+  });
+});
 
 test('프로젝트를 등록하고 목록에서 조회한다', () => {
   const store = new ProjectStore();
